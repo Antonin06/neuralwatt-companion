@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The interface listens to updates; everything else goes through Rust commands.",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}

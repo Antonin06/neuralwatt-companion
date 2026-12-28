@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Neuralwatt Companion</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="card">
+    <main id="home" hidden>
+      <header>
+        <h1 id="plan">Neuralwatt</h1>
+        <button id="refresh" class="icon" data-t-label="refresh">
+          <svg viewBox="0 0 16 16"><path d="M13.2 8a5.2 5.2 0 1 1-1.5-3.7M13.2 1.8v3h-3"/></svg>
+        </button>
+        <button id="to-settings" class="icon" data-t-label="settings">
+          <svg viewBox="0 0 16 16"><path d="M1.5 4.5h7M12.5 4.5h2M1.5 11.5h2M7.5 11.5h7"/><circle cx="10.5" cy="4.5" r="2"/><circle cx="5.5" cy="11.5" r="2"/></svg>
+        </button>
+      </header>
+
+      <p id="error" class="error" role="status" hidden></p>
+
+      <section id="no-key" hidden>
+        <p class="lead" data-t="noKeyTitle"></p>
+        <p class="muted" data-t="noKeyDetail"></p>
+        <button id="add-key" class="primary" data-t="openSettings"></button>
+      </section>
+
+      <section id="month" hidden>
+        <p class="lead" id="pace"></p>
+        <p class="muted" id="pace-detail"></p>
+        <div id="meter" role="img">
+          <div class="cells"><i class="used"></i><i class="ahead"></i></div>
+          <b class="today"></b>
+        </div>
+        <p class="legend"><span id="today-label" data-t="today"></span></p>
+        <dl>
+          <div><dt data-t="used"></dt><dd id="used"></dd></div>
+          <div><dt data-t="left"></dt><dd id="remaining"></dd></div>
+          <div id="budget-row"><dt data-t="budget"></dt><dd id="budget"></dd></div>
+          <div id="projection-row"><dt data-t="projection"></dt><dd id="projection"></dd></div>
+          <div><dt data-t="resets"></dt><dd id="reset"></dd></div>
+        </dl>
+      </section>
+
+      <section id="no-plan" hidden>
+        <p class="lead" data-t="noPlan"></p>
+        <p class="muted" id="credits"></p>
+      </section>
+
+      <section id="free" hidden>
+        <h2 data-t="freeToday"></h2>
+        <div id="free-on">
+          <p class="free-value"><strong id="free-remaining"></strong> <span id="free-total"></span></p>
+          <div id="free-bar" role="img"><i></i></div>
+          <p class="muted" id="free-reset"></p>
+          <p class="muted" id="free-models"></p>
+        </div>
+        <p class="muted" id="free-off" data-t="freeOff"></p>
+      </section>
+
+      <p id="updated" class="muted" hidden></p>
+    </main>
+
+    <main id="settings" hidden>
+      <header>
+        <button id="back" class="icon" data-t-label="back">
+          <svg viewBox="0 0 16 16"><path d="M10 2.5 4.5 8l5.5 5.5"/></svg>
+        </button>
+        <h1 data-t="settings"></h1>
+      </header>
+      <form id="key-form">
+        <p id="key-current" hidden><span data-t="keyInUse"></span> <strong id="key-name"></strong></p>
+        <label for="key" data-t="keyLabel"></label>
+        <input id="key" type="password" autocomplete="off" spellcheck="false" aria-describedby="key-help key-status">
+        <p id="key-help" class="muted" data-t="keyHelp"></p>
+        <p id="key-status" role="status" hidden></p>
+        <button id="save" class="primary" type="submit" data-t="save"></button>
+      </form>
+      <div class="actions">
+        <button id="portal" type="button" data-t="portal"></button>
+        <button id="delete" type="button" class="danger" data-t="deleteKey" hidden></button>
+        <button id="quit" type="button" data-t="quit"></button>
+      </div>
+      <p id="unofficial" class="muted" data-t="unofficial"></p>
+    </main>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

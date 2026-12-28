@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  # For the attestation:
+  id-token: write
+  attestations: write
+  artifact-metadata: write
+
+jobs:
+  macos:
+    runs-on: macos-26
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check that the tag matches the app version
+        run: test "$TAG" = "v$(grep -m1 '^version' src-tauri/Cargo.toml | cut -d '"' -f 2)"
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: npm ci
+      - run: npm test
+      - run: npx tauri build --target universal-apple-darwin --bundles dmg
+      - name: Attest that this workflow built the .dmg
+        uses: actions/attest@v4
+        with:
+          subject-path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+      - name: Create a draft release
+        run: gh release create "$TAG" --draft --verify-tag --generate-notes src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+        env:
+          GH_TOKEN: ${{ github.token }}
