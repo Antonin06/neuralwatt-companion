@@ -25,6 +25,10 @@ const en = {
   deleteKey: "Delete the key",
   deleted: "Key removed from the keychain.",
   quit: "Quit",
+  install: "Update",
+  checkUpdate: "Check for updates",
+  checking: "Checking…",
+  upToDate: "You have the latest version.",
   unofficial: "Unofficial app, not affiliated with Neuralwatt.",
 
   percent: (n) => `${n}%`,
@@ -46,6 +50,9 @@ const en = {
   noPlanDetail: "This account has no active subscription.",
   credits: (amount) => `Balance: $${amount}.`,
   updated: (time) => `Updated at ${time}`,
+  version: (version) => `Version ${version}`,
+  updateAvailable: (version) => `Version ${version} is available`,
+  installing: (version) => `Installing version ${version}…`,
 
   errors: {
     empty_key: "Paste your API key.",
@@ -56,6 +63,9 @@ const en = {
     unexpected_reply: "Neuralwatt’s reply could not be read.",
     keychain_read: "Keychain access was denied. Refresh to try again.",
     keychain_write: "The keychain could not be updated.",
+    update_check: "Couldn’t check for updates. Try again later.",
+    update_install: "The update failed. Your current version still works.",
+    update_location: "Drag the app into Applications, then open it from there to update.",
   },
 };
 
@@ -86,6 +96,10 @@ const fr = {
   deleteKey: "Supprimer la clé",
   deleted: "Clé supprimée du trousseau.",
   quit: "Quitter l’app",
+  install: "Mettre à jour",
+  checkUpdate: "Rechercher une mise à jour",
+  checking: "Recherche…",
+  upToDate: "Vous avez la dernière version.",
   unofficial: "App non officielle, sans lien avec Neuralwatt.",
 
   percent: (n) => `${n}\u00a0%`,
@@ -107,6 +121,9 @@ const fr = {
   noPlanDetail: "Ce compte n’a pas d’abonnement actif.",
   credits: (amount) => `Solde : ${amount}\u00a0$.`,
   updated: (time) => `Mis à jour à ${time}`,
+  version: (version) => `Version ${version}`,
+  updateAvailable: (version) => `Version ${version} disponible`,
+  installing: (version) => `Installation de la version ${version}…`,
 
   errors: {
     empty_key: "Collez votre clé API.",
@@ -117,6 +134,9 @@ const fr = {
     unexpected_reply: "La réponse de Neuralwatt n’a pas pu être lue.",
     keychain_read: "Accès au trousseau refusé. Actualisez pour réessayer.",
     keychain_write: "Le trousseau n’a pas pu être mis à jour.",
+    update_check: "La recherche a échoué. Réessayez plus tard.",
+    update_install: "La mise à jour a échoué. Votre version actuelle fonctionne toujours.",
+    update_location: "Glissez l’app dans Applications, puis ouvrez-la de là pour la mettre à jour.",
   },
 };
 

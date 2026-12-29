@@ -7,6 +7,14 @@
 </head>
 <body>
   <div id="card">
+    <section id="update" hidden>
+      <div>
+        <p id="update-title" role="status"></p>
+        <button id="install" class="primary" data-t="install"></button>
+      </div>
+      <p id="update-error" class="error" role="status" hidden></p>
+    </section>
+
     <main id="home" hidden>
       <header>
         <h1 id="plan">Neuralwatt</h1>
@@ -82,6 +90,11 @@
         <button id="delete" type="button" class="danger" data-t="deleteKey" hidden></button>
         <button id="quit" type="button" data-t="quit"></button>
       </div>
+      <div id="about">
+        <p class="muted" id="version"></p>
+        <button id="check-update" type="button" data-t="checkUpdate"></button>
+      </div>
+      <p id="update-status" role="status" hidden></p>
       <p id="unofficial" class="muted" data-t="unofficial"></p>
     </main>
   </div>

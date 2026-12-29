@@ -73,6 +73,13 @@ dd { font-variant-numeric: tabular-nums; text-align: right; }
 #free-bar i { display: block; height: 100%; width: calc(var(--left, 0) * 100%); background: var(--good); }
 #updated { margin-top: 12px; font-size: 11px; }
 
+#update { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+#update div, #about { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#update-title { font-weight: 600; }
+#update .error { margin: 8px 0 0; }
+#about { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+#update-status { margin-top: 6px; color: var(--good); }
+
 form { display: grid; gap: 6px; }
 label { font-weight: 600; }
 #key-current { margin-bottom: 8px; overflow-wrap: anywhere; }
@@ -82,7 +89,7 @@ input {
   user-select: text; -webkit-user-select: text;
 }
 #key-status { color: var(--good); }
-#key-status.bad { color: var(--bad); }
+#key-status.bad, #update-status.bad { color: var(--bad); }
 #save { margin-top: 6px; }
 .actions { display: grid; gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 #unofficial { margin-top: 12px; font-size: 11px; text-align: center; }

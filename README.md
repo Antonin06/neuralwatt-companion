@@ -34,6 +34,10 @@ To check that GitHub Actions built the `.dmg` from this repository, use the [Git
 gh attestation verify path/to/the-file.dmg --repo Antonin06/neuralwatt-companion
 ```
 
+### Updates
+
+When a new version is out, the app shows it with an **Update** button. Nothing is downloaded or installed until you click it. The app only accepts updates signed with this project's key. You can also check from the settings.
+
 ### Build it yourself
 
 You need [Rust](https://rustup.rs) 1.92 or later, [Node.js](https://nodejs.org) 20 or later and the Xcode command line tools (`xcode-select --install`). Clone this repository, then run:
@@ -51,7 +55,8 @@ Click the menu bar icon, open the settings and paste an API key from the [Neural
 ## Privacy
 
 - Your API key is stored in the macOS keychain, never in a file. The app accesses it with Apple's `security` tool, so that macOS does not ask for your password after each update. The trade-off is that other programs running under your account can read it with that tool too.
-- The app only talks to `api.neuralwatt.com`, once a minute and when you open it. It sends no prompts and has no analytics.
+- The app reads your quota from `api.neuralwatt.com`, once a minute and when you open it. It sends no prompts and has no analytics.
+- It also asks GitHub whether a new version exists, when it starts and then once a day. Like any website you visit, GitHub sees your IP address. Your key and your usage are never sent there.
 
 ## How the pace is computed
 
@@ -66,7 +71,9 @@ npm run dev    # run the app
 npm test       # run the tests
 ```
 
-To release, update the version in `src-tauri/Cargo.toml`, then push a matching tag such as `v0.1.0`. GitHub Actions builds the `.dmg` and creates a draft release.
+To release, update the version in `src-tauri/Cargo.toml`, then push a matching tag such as `v0.1.0`. GitHub Actions builds the `.dmg` and the signed update, and creates a draft release. Installed apps offer the new version once you publish that draft.
+
+Updates are signed with a private key stored in the `release` environment of the repository (`TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). Keep an offline copy: without it, installed apps can no longer be updated.
 
 ## License
 

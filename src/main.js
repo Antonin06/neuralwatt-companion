@@ -87,7 +87,15 @@ function renderFree(free) {
   $("free-models").textContent = t.freeModels(free.model_labels.join(", "));
 }
 
+function renderUpdate({ status, version }) {
+  const installing = status === "installing";
+  $("update").hidden = status === "none";
+  $("update-title").textContent = installing ? t.installing(version) : t.updateAvailable(version);
+  $("install").hidden = installing;
+}
+
 function render() {
+  if (state.update) renderUpdate(state.update);
   $("home").hidden = showSettings;
   $("settings").hidden = !showSettings;
   $("delete").hidden = !state.has_key;
@@ -123,22 +131,25 @@ function openSettings(open) {
   showSettings = open;
   $("key").value = "";
   keyStatus("");
+  updateStatus("");
   render();
   if (open) $("key").focus();
 }
 
-function keyStatus(text, bad = false) {
-  $("key-status").hidden = !text;
-  $("key-status").textContent = text;
-  $("key-status").classList.toggle("bad", bad);
+function setStatus(id, text, bad = false) {
+  $(id).hidden = !text;
+  $(id).textContent = text;
+  $(id).classList.toggle("bad", bad);
 }
+const keyStatus = (text, bad) => setStatus("key-status", text, bad);
+const updateStatus = (text, bad) => setStatus("update-status", text, bad);
 
-async function busy(button, task) {
+async function busy(button, task, report = keyStatus) {
   button.disabled = true;
   try {
     await task();
   } catch (error) {
-    keyStatus(errorText(error), true);
+    report(errorText(error), true);
   } finally {
     button.disabled = false;
   }
@@ -165,6 +176,22 @@ $("delete").onclick = () =>
     keyStatus(t.deleted);
   });
 
+$("check-update").onclick = () =>
+  busy(
+    $("check-update"),
+    async () => {
+      updateStatus(t.checking);
+      updateStatus((await invoke("check_update")) ? "" : t.upToDate);
+    },
+    updateStatus,
+  );
+
+$("install").onclick = () => {
+  const report = (text) => setStatus("update-error", text);
+  report("");
+  busy($("install"), () => invoke("install_update"), report);
+};
+
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   if (showSettings) openSettings(false);
@@ -184,5 +211,6 @@ await listen("state", ({ payload }) => {
   render();
 });
 await listen("open-settings", () => openSettings(true));
+$("version").textContent = t.version(await invoke("version"));
 state = await invoke("get_state");
 render();

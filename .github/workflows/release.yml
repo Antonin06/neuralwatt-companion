@@ -14,6 +14,8 @@ permissions:
 jobs:
   macos:
     runs-on: macos-26
+    # Holds the update signing key, for v* tags only.
+    environment: release
     env:
       TAG: ${{ github.ref_name }}
     steps:
@@ -26,12 +28,19 @@ jobs:
       - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: npm ci
       - run: npm test
-      - run: npx tauri build --target universal-apple-darwin --bundles dmg
-      - name: Attest that this workflow built the .dmg
+      - run: npx tauri build --target universal-apple-darwin --bundles app,dmg --config src-tauri/tauri.release.conf.json
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - name: Prepare the files read by installed apps
+        run: scripts/update-files.sh "$TAG" src-tauri/target/universal-apple-darwin/release/bundle/macos update-files
+      - name: Attest that this workflow built the app
         uses: actions/attest@v4
         with:
-          subject-path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          subject-path: |
+            src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            update-files/*.app.tar.gz
       - name: Create a draft release
-        run: gh release create "$TAG" --draft --verify-tag --generate-notes src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+        run: gh release create "$TAG" --draft --verify-tag --generate-notes src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg update-files/*
         env:
           GH_TOKEN: ${{ github.token }}

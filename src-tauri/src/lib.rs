@@ -2,6 +2,7 @@ mod api;
 mod error;
 mod keychain;
 mod quota;
+mod update;
 
 use chrono::Utc;
 use error::AppError;
@@ -15,6 +16,7 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{
     AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, State, WebviewWindow, WindowEvent,
 };
+use update::UpdateView;
 
 const TRAY: &str = "main";
 const WINDOW_WIDTH: f64 = 340.0;
@@ -33,6 +35,18 @@ struct ViewState {
     has_key: bool,
     snapshot: Option<Snapshot>,
     error: Option<AppError>,
+    update: UpdateView,
+}
+
+impl ViewState {
+    /// Forgets the account, not the update on offer.
+    fn reset_account(&mut self) {
+        *self = Self {
+            ready: true,
+            update: std::mem::take(&mut self.update),
+            ..Self::default()
+        };
+    }
 }
 
 enum Key {
@@ -51,6 +65,7 @@ struct Session {
 struct Companion {
     client: reqwest::Client,
     session: AsyncMutex<Session>,
+    checks: AsyncMutex<update::Checks>,
     view: Mutex<ViewState>,
     hidden_at: Mutex<Option<Instant>>,
 }
@@ -71,12 +86,7 @@ async fn refresh(app: &AppHandle, max_age: Duration) {
     let key = match &session.key {
         Key::Present(key) => key.clone(),
         Key::Missing | Key::Unread => {
-            return publish(app, |v| {
-                *v = ViewState {
-                    ready: true,
-                    ..Default::default()
-                }
-            });
+            return publish(app, ViewState::reset_account);
         }
         Key::Unreadable => {
             return publish(app, |v| {
@@ -141,6 +151,11 @@ fn language() -> &'static str {
 }
 
 #[tauri::command]
+fn version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+#[tauri::command]
 fn get_state(companion: State<'_, Companion>) -> ViewState {
     companion.view.lock().unwrap().clone()
 }
@@ -182,12 +197,9 @@ async fn save_key(app: AppHandle, key: String) -> Result<(), AppError> {
     }
     session.key = Key::Present(key);
     publish(&app, |v| {
-        *v = ViewState {
-            ready: true,
-            has_key: true,
-            snapshot: Some(Snapshot::new(quota, Utc::now())),
-            error: None,
-        }
+        v.reset_account();
+        v.has_key = true;
+        v.snapshot = Some(Snapshot::new(quota, Utc::now()));
     });
     Ok(())
 }
@@ -200,12 +212,7 @@ async fn delete_key(app: AppHandle) -> Result<(), AppError> {
         return Err(AppError::KeychainWrite);
     }
     session.key = Key::Missing;
-    publish(&app, |v| {
-        *v = ViewState {
-            ready: true,
-            ..Default::default()
-        }
-    });
+    publish(&app, ViewState::reset_account);
     Ok(())
 }
 
@@ -291,21 +298,26 @@ pub fn run() {
         .expect("HTTP client");
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Companion {
             client,
             session: AsyncMutex::new(Session {
                 key: Key::Unread,
                 last_call: None,
             }),
+            checks: AsyncMutex::default(),
             view: Mutex::default(),
             hidden_at: Mutex::default(),
         })
         .invoke_handler(tauri::generate_handler![
             language,
+            version,
             get_state,
             refresh_now,
             save_key,
             delete_key,
+            update::check_update,
+            update::install_update,
             open_portal,
             fit,
             hide,
@@ -379,6 +391,7 @@ pub fn run() {
 
             let handle = app.handle().clone();
             spawn(async move {
+                update::check_if_due(&handle);
                 refresh(&handle, FRESH_FOR).await;
                 // Without a key, the icon alone does not say what to do.
                 if !handle.state::<Companion>().view.lock().unwrap().has_key {
@@ -387,10 +400,33 @@ pub fn run() {
                 loop {
                     tokio::time::sleep(POLL_EVERY).await;
                     refresh(&handle, FRESH_FOR).await;
+                    update::check_if_due(&handle);
                 }
             });
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("failed to start Neuralwatt Companion");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn changing_the_key_keeps_the_update_on_offer() {
+        let update = UpdateView::Available {
+            version: "0.2.0".into(),
+        };
+        let mut view = ViewState {
+            ready: true,
+            has_key: true,
+            snapshot: None,
+            error: Some(AppError::InvalidKey),
+            update: update.clone(),
+        };
+        view.reset_account();
+        assert!(view.ready && !view.has_key && view.error.is_none());
+        assert_eq!(view.update, update);
+    }
 }

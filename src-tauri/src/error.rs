@@ -8,8 +8,14 @@ pub enum AppError {
     InvalidKey,
     RateLimited,
     Unreachable,
-    Server { status: u16 },
+    Server {
+        status: u16,
+    },
     UnexpectedReply,
     KeychainRead,
     KeychainWrite,
+    UpdateCheck,
+    UpdateInstall,
+    /// The app runs from a place where it cannot be replaced.
+    UpdateLocation,
 }

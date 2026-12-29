@@ -34,6 +34,10 @@ Pour vérifier que le `.dmg` a bien été compilé par GitHub Actions depuis ce 
 gh attestation verify chemin/vers/le-fichier.dmg --repo Antonin06/neuralwatt-companion
 ```
 
+### Mises à jour
+
+Quand une nouvelle version sort, l'app l'affiche avec un bouton **Mettre à jour**. Rien n'est téléchargé ni installé avant votre clic. L'app n'accepte que les mises à jour signées avec la clé de ce projet. Vous pouvez aussi lancer une recherche depuis les réglages.
+
 ### La compiler soi-même
 
 Il faut [Rust](https://rustup.rs) 1.92 ou plus récent, [Node.js](https://nodejs.org) 20 ou plus récent et les outils de ligne de commande Xcode (`xcode-select --install`). Clonez ce dépôt, puis lancez :
@@ -51,7 +55,8 @@ Cliquez sur l'icône de la barre de menus, ouvrez les réglages et collez une cl
 ## Confidentialité
 
 - Votre clé API est conservée dans le trousseau macOS, jamais dans un fichier. L'app y accède avec l'outil `security` d'Apple, pour que macOS ne demande pas votre mot de passe après chaque mise à jour. En contrepartie, les autres programmes lancés sous votre session peuvent aussi la lire avec cet outil.
-- L'app ne communique qu'avec `api.neuralwatt.com`, une fois par minute et quand vous l'ouvrez. Elle n'envoie aucun prompt et ne contient aucun outil de mesure d'audience.
+- L'app lit votre quota sur `api.neuralwatt.com`, une fois par minute et quand vous l'ouvrez. Elle n'envoie aucun prompt et ne contient aucun outil de mesure d'audience.
+- Elle demande aussi à GitHub si une nouvelle version existe, à son lancement puis une fois par jour. Comme tout site que vous visitez, GitHub voit votre adresse IP. Votre clé et votre consommation ne lui sont jamais envoyées.
 
 ## Calcul du rythme
 
@@ -66,7 +71,9 @@ npm run dev    # lancer l'app
 npm test       # lancer les tests
 ```
 
-Pour publier une version, modifiez son numéro dans `src-tauri/Cargo.toml`, puis poussez un tag identique, par exemple `v0.1.0`. GitHub Actions compile le `.dmg` et crée une version en brouillon.
+Pour publier une version, modifiez son numéro dans `src-tauri/Cargo.toml`, puis poussez un tag identique, par exemple `v0.1.0`. GitHub Actions compile le `.dmg` et la mise à jour signée, puis crée une version en brouillon. Les apps installées la proposent une fois ce brouillon publié.
+
+Les mises à jour sont signées avec une clé privée conservée dans l'environnement `release` du dépôt (`TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). Gardez-en une copie hors ligne : sans elle, les apps installées ne peuvent plus être mises à jour.
 
 ## Licence
 
