@@ -36,7 +36,7 @@ gh attestation verify chemin/vers/le-fichier.dmg --repo Antonin06/neuralwatt-com
 
 ### La compiler soi-même
 
-Il faut [Rust](https://rustup.rs) 1.85 ou plus récent, [Node.js](https://nodejs.org) 20 ou plus récent et les outils de ligne de commande Xcode (`xcode-select --install`). Clonez ce dépôt, puis lancez :
+Il faut [Rust](https://rustup.rs) 1.92 ou plus récent, [Node.js](https://nodejs.org) 20 ou plus récent et les outils de ligne de commande Xcode (`xcode-select --install`). Clonez ce dépôt, puis lancez :
 
 ```bash
 npm ci

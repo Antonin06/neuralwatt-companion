@@ -126,7 +126,7 @@ impl Month {
         };
 
         let can_project = elapsed >= MIN_DAYS_TO_PROJECT * DAY;
-        let projected = can_project.then(|| used / elapsed_ratio);
+        let projected = can_project.then_some(used / elapsed_ratio);
         let runs_out_at = projected
             .filter(|p| *p > included && remaining > 0.0)
             .map(|_| now + Duration::seconds((remaining / used * elapsed) as i64));

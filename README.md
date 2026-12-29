@@ -36,7 +36,7 @@ gh attestation verify path/to/the-file.dmg --repo Antonin06/neuralwatt-companion
 
 ### Build it yourself
 
-You need [Rust](https://rustup.rs) 1.85 or later, [Node.js](https://nodejs.org) 20 or later and the Xcode command line tools (`xcode-select --install`). Clone this repository, then run:
+You need [Rust](https://rustup.rs) 1.92 or later, [Node.js](https://nodejs.org) 20 or later and the Xcode command line tools (`xcode-select --install`). Clone this repository, then run:
 
 ```bash
 npm ci

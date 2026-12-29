@@ -352,8 +352,7 @@ pub fn run() {
                 None::<&str>,
             )?;
             TrayIconBuilder::with_id(TRAY)
-                .icon(tauri::include_image!("icons/tray.png"))
-                .icon_as_template(true)
+                .icon_templated(tauri::include_image!("icons/tray.png"))
                 .tooltip("Neuralwatt Companion")
                 .menu(&Menu::with_items(app, &[&open, &settings, &quit])?)
                 .show_menu_on_left_click(false)
