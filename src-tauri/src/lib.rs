@@ -6,7 +6,7 @@ mod update;
 
 use chrono::Utc;
 use error::AppError;
-use quota::{Pace, Snapshot};
+use quota::{Pace, Quota, Snapshot};
 use serde::Serialize;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
@@ -72,6 +72,13 @@ struct Companion {
 
 // ---------- Data ----------
 
+async fn fetch(companion: &Companion, session: &mut Session, key: &str) -> Result<Quota, AppError> {
+    let result = api::fetch_quota(&companion.client, api::BASE_URL, key).await;
+    // Counted from the end: a call may include a retry.
+    session.last_call = Some(Instant::now());
+    result
+}
+
 async fn refresh(app: &AppHandle, max_age: Duration) {
     let companion = app.state::<Companion>();
     let mut session = companion.session.lock().await;
@@ -98,8 +105,7 @@ async fn refresh(app: &AppHandle, max_age: Duration) {
     if session.last_call.is_some_and(|t| t.elapsed() < max_age) {
         return;
     }
-    session.last_call = Some(Instant::now());
-    let result = api::fetch_quota(&companion.client, api::BASE_URL, &key).await;
+    let result = fetch(&companion, &mut session, &key).await;
     publish(app, |v| {
         v.ready = true;
         v.has_key = true;
@@ -187,8 +193,7 @@ async fn save_key(app: AppHandle, key: String) -> Result<(), AppError> {
     {
         tokio::time::sleep(wait).await;
     }
-    session.last_call = Some(Instant::now());
-    let quota = api::fetch_quota(&companion.client, api::BASE_URL, &key).await?;
+    let quota = fetch(&companion, &mut session, &key).await?;
 
     let to_save = key.clone();
     let saved = spawn_blocking(move || keychain::save(&to_save)).await;
