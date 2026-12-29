@@ -28,7 +28,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJGMTVBODU3MTREQ0E5NEIKUldSTHFkd1VWNmdWdjVYRVVZU1V2NFRuOFVwMDF6cFJtMEw5Ri9ZZ0R0Q1l3bFVQVzN2anNaQzgK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE1NjIwMzEyQzk2Nzg5QTYKUldTbWlXZkpFZ05pRlUyL0diZnE1bGhYS1VSVGdneWVURldVTnljcjI2NzlqSjFoMStBOXM1a3oK",
       "requireSignedVersion": true,
       "endpoints": ["https://github.com/Antonin06/neuralwatt-companion/releases/latest/download/latest.json"]
     }

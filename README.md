@@ -73,7 +73,7 @@ npm test       # run the tests
 
 To release, update the version in `src-tauri/Cargo.toml`, then push a matching tag such as `v0.1.0`. GitHub Actions builds the `.dmg` and the signed update, and creates a draft release. Installed apps offer the new version once you publish that draft.
 
-Updates are signed with a private key stored in the `release` environment of the repository (`TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). Keep an offline copy: without it, installed apps can no longer be updated.
+Updates are signed with a private key stored in the `release` environment of the repository (`TAURI_SIGNING_PRIVATE_KEY`). Keep an offline copy: without it, installed apps can no longer be updated.
 
 ## License
 

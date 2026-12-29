@@ -73,7 +73,7 @@ npm test       # lancer les tests
 
 Pour publier une version, modifiez son numéro dans `src-tauri/Cargo.toml`, puis poussez un tag identique, par exemple `v0.1.0`. GitHub Actions compile le `.dmg` et la mise à jour signée, puis crée une version en brouillon. Les apps installées la proposent une fois ce brouillon publié.
 
-Les mises à jour sont signées avec une clé privée conservée dans l'environnement `release` du dépôt (`TAURI_SIGNING_PRIVATE_KEY` et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). Gardez-en une copie hors ligne : sans elle, les apps installées ne peuvent plus être mises à jour.
+Les mises à jour sont signées avec une clé privée conservée dans l'environnement `release` du dépôt (`TAURI_SIGNING_PRIVATE_KEY`). Gardez-en une copie hors ligne : sans elle, les apps installées ne peuvent plus être mises à jour.
 
 ## Licence
 
