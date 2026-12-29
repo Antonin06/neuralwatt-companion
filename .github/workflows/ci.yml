@@ -13,8 +13,16 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
+      - run: npm ci
       - run: npm test
       - run: cargo fmt --check
         working-directory: src-tauri
       - run: cargo clippy --all-targets --locked -- -D warnings
+        working-directory: src-tauri
+      - run: npx secretlint --maskSecrets "**/*"
+      - run: npx jscpd src src-tauri/src
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - run: cargo deny check
         working-directory: src-tauri

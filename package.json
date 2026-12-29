@@ -9,6 +9,12 @@
     "test": "cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "~2.11.0"
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",
+    "@tauri-apps/cli": "~2.11.0",
+    "jscpd": "^5.5.0",
+    "lefthook": "^2.3.3",
+    "secretlint": "^15.5.0"
   }
 }
