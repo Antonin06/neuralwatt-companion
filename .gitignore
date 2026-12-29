@@ -2,3 +2,10 @@ node_modules/
 src-tauri/target/
 src-tauri/gen/
 .DS_Store
+
+# Personal AI agent setup
+.agents/
+.opencode/
+opencode.jsonc
+openspec/
+AGENTS.md
